@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Crystal's Wonderland — 19th Birthday</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       CSS CONSTANTS & STYLING
+       ========================================================================== */
+    :root {
+      /* Palette: Warm Cream, Espresso, Muted Rose, Bronze/Gold, Dark Indigo */
+      --bg-dark: #0a0808;
+      --bg-cafe: #120e0d;
+      --bg-stargaze: #05070c;
+      --card-bg: rgba(26, 20, 19, 0.65);
+      --card-border: rgba(190, 150, 110, 0.15);
+      
+      --text-cream: #f4eae1;
+      --text-muted: #bdaea3;
+      --text-dim: #70635c;
+      
+      --accent-rose: #c07a7a;
+      --accent-gold: #d4a359;
+      --accent-gold-soft: rgba(212, 163, 89, 0.2);
+
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --transition-smooth: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-fast: all 0.3s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-cream);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Canvas */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 1.5s ease;
+    }
+
+    /* Overlay Film Grain */
+    .grain-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.035;
+      background: radial-gradient(circle, transparent 20%, #000 120%),
+                  url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)"/></svg>');
+    }
+
+    /* Music Control Trigger */
+    .music-control {
+      position: fixed;
+      top: calc(1rem + env(safe-area-inset-top));
+      right: 1.25rem;
+      z-index: 100;
+      background: rgba(18, 14, 13, 0.75);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(8px);
+      padding: 0.5rem 0.85rem;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: var(--transition-fast);
+    }
+    .music-control:hover {
+      border-color: var(--accent-gold);
+      color: var(--text-cream);
+    }
+    .music-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: background 0.3s ease;
+    }
+    .music-control.playing .music-indicator {
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-gold);
+    }
+
+    /* Layout Containers */
+    main {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top) 1.5rem env(safe-area-inset-bottom);
+    }
+
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4rem 0;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+      position: absolute;
+      width: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    section.active {
+      opacity: 1;
+      transform: translateY(0);
+      position: relative;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    /* Typography Utilities */
+    h1, h2, h3, .serif {
+      font-family: var(--font-serif);
+      font-weight: 400;
+    }
+    
+    .title-display {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      line-height: 1.15;
+      color: var(--text-cream);
+      margin-bottom: 1.5rem;
+    }
+
+    .subtitle {
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      color: var(--text-muted);
+      font-weight: 300;
+      max-width: 540px;
+      margin: 0 auto 2.5rem;
+      letter-spacing: 0.02em;
+    }
+
+    .tagline {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 1rem;
+    }
+
+    /* Interactive Elements */
+    .btn {
+      background: transparent;
+      border: 1px solid var(--accent-gold);
+      color: var(--text-cream);
+      padding: 0.85rem 2rem;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover, .btn:focus-visible {
+      background: var(--accent-gold-soft);
+      box-shadow: 0 0 20px rgba(212, 163, 89, 0.2);
+      outline: none;
+    }
+
+    .btn-secondary {
+      border-color: var(--card-border);
+      color: var(--text-muted);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+      color: var(--text-cream);
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* Section 1: Intro Arrival */
+    #intro {
+      cursor: pointer;
+    }
+    .intro-text-sequence {
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Section 2: Café Hero */
+    .table-glow {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(212, 163, 89, 0.12) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      border-radius: 50%;
+    }
+
+    /* Section 3: Fine Dining Menu */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      width: 100%;
+      margin: 2rem 0;
+      text-align: left;
+    }
+
+    .menu-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 1.5rem;
+      border-radius: 4px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition-fast);
+    }
+
+    .menu-card:hover {
+      border-color: rgba(212, 163, 89, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .item-num {
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.1em;
+    }
+
+    .item-category {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+    }
+
+    .item-title {
+      font-size: 1.35rem;
+      color: var(--text-cream);
+      margin-bottom: 0.5rem;
+    }
+
+    .item-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 300;
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+
+    .item-price {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      color: var(--accent-rose);
+      margin-bottom: 1rem;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 0.6rem;
+      font-size: 0.75rem;
+      background: rgba(212, 163, 89, 0.05);
+    }
+
+    /* Interactive Bill Drawer / Modal Container */
+    .bill-section {
+      width: 100%;
+      max-width: 600px;
+      margin: 2rem auto 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .bill-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--card-border);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .bill-tabs {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0.25rem 0;
+      border-bottom: 2px solid transparent;
+      transition: var(--transition-fast);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-gold);
+      border-bottom-color: var(--accent-gold);
+    }
+
+    .bill-items {
+      min-height: 120px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-right: 0.5rem;
+    }
+
+    .bill-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .bill-item-remove {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+      transition: color 0.2s;
+    }
+    .bill-item-remove:hover { color: var(--accent-rose); }
+
+    .bill-total {
+      border-top: 1px dashed var(--card-border);
+      padding-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.1rem;
+      font-family: var(--font-serif);
+      margin-bottom: 1.5rem;
+    }
+
+    .receipt-feedback {
+      min-height: 2.5rem;
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--accent-gold);
+      margin-top: 1rem;
+    }
+
+    /* Section 4: Story & Memories */
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      width: 100%;
+      margin: 2.5rem 0;
+    }
+
+    .memory-card {
+      background: rgba(18, 14, 13, 0.4);
+      border: 1px solid var(--card-border);
+      padding: 1.5rem;
+      border-radius: 4px;
+      text-align: left;
+    }
+
+    .memory-date {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      color: var(--accent-gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .memory-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .letter-container {
+      background: rgba(18, 14, 13, 0.6);
+      border-left: 2px solid var(--accent-gold);
+      padding: 2rem;
+      margin: 2rem 0;
+      text-align: left;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      line-height: 1.8;
+      color: var(--text-cream);
+      font-style: italic;
+    }
+
+    /* Section 5 & 6: Stargazing & Countdown */
+    .silhouette {
+      width: 180px;
+      height: 100px;
+      margin: 1.5rem auto;
+      background: radial-gradient(ellipse at bottom, rgba(212, 163, 89, 0.15) 0%, transparent 70%);
+      position: relative;
+    }
+    /* Minimal vector path for cinematic silhouette */
+    .silhouette-svg {
+      width: 100%;
+      height: 100%;
+      fill: #05070c;
+    }
+
+    .countdown-box {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .countdown-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .countdown-val {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      color: var(--text-cream);
+      line-height: 1;
+    }
+
+    .countdown-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 0.5rem;
+    }
+
+    .tz-notice {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--accent-gold);
+      margin-top: 0.5rem;
+    }
+
+    .locked-notice {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      font-style: italic;
+      margin-top: 1rem;
+    }
+
+    /* Proposal Ring Box Component */
+    .ring-box-wrapper {
+      margin: 2.5rem auto;
+      width: 120px;
+      height: 120px;
+      position: relative;
+      cursor: pointer;
+      perspective: 600px;
+    }
+
+    .spotlight {
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(212, 163, 89, 0.25) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: pulseSpot 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseSpot {
+      0% { opacity: 0.4; transform: translateX(-50%) scale(0.9); }
+      100% { opacity: 0.8; transform: translateX(-50%) scale(1.1); }
+    }
+
+    .ring-box-base {
+      width: 80px;
+      height: 60px;
+      background: #1c1514;
+      border: 1px solid var(--accent-gold);
+      border-radius: 6px;
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      transition: transform 0.6s ease;
+    }
+
+    .ring-box-lid {
+      width: 80px;
+      height: 30px;
+      background: #261c1b;
+      border: 1px solid var(--accent-gold);
+      border-radius: 6px 6px 2px 2px;
+      position: absolute;
+      top: 40px;
+      left: 20px;
+      transform-origin: top;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 2;
+    }
+
+    .ring-box-wrapper.open .ring-box-lid {
+      transform: rotateX(-110deg);
+    }
+
+    .ring-element {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--accent-gold);
+      border-radius: 50%;
+      position: absolute;
+      top: 55px;
+      left: 45px;
+      opacity: 0;
+      transform: translateY(0) scale(0.5);
+      transition: transform 1s ease 0.3s, opacity 0.8s ease 0.3s;
+      box-shadow: 0 0 15px var(--accent-gold);
+      z-index: 1;
+    }
+
+    .ring-gem {
+      width: 8px;
+      height: 8px;
+      background: #ffffff;
+      transform: rotate(45deg);
+      position: absolute;
+      top: -6px;
+      left: 8px;
+      box-shadow: 0 0 10px #ffffff, 0 0 20px #ffffff;
+    }
+
+    .ring-box-wrapper.open .ring-element {
+      opacity: 1;
+      transform: translateY(-28px) scale(1);
+    }
+
+    .proposal-actions {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    /* Utilities & Safe Scroll */
+    .hidden { display: none !important; }
+
+    @media (max-width: 480px) {
+      main { padding-left: 1rem; padding-right: 1rem; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .countdown-val { font-size: 1.8rem; }
+      .proposal-actions { flex-direction: column; width: 100%; max-width: 280px; margin-left: auto; margin-right: auto; }
+      .btn { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Background Canvas -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="grain-overlay"></div>
+
+  <!-- Music Control -->
+  <button id="music-btn" class="music-control" aria-label="Toggle Sound">
+    <span class="music-indicator"></span>
+    <span id="music-label">Audio Off</span>
+  </button>
+
+  <main>
+    <!-- SECTION 1: INTRO ARRIVAL -->
+    <section id="sec-intro" class="active">
+      <div class="intro-text-sequence">
+        <h1 id="intro-text" class="title-display">TABLE FOR TWO</h1>
+      </div>
+      <p class="tagline" style="margin-top: 2rem;">Tap anywhere to enter</p>
+    </section>
+
+    <!-- SECTION 2: CAFÉ HERO -->
+    <section id="sec-hero">
+      <div class="table-glow"></div>
+      <p class="tagline">Private Dining · Reserved</p>
+      <h1 class="title-display">Tonight, the only reservation<br>is with you.</h1>
+      <p class="subtitle">A little café made for one very special girl, where dinner is measured in hugs, drinks are sugar-free, and every course comes with a little piece of my heart.</p>
+      <button class="btn" onclick="navigateTo('sec-menu')">Open Tonight's Menu →</button>
+    </section>
+
+    <!-- SECTION 3: DINNER MENU -->
+    <section id="sec-menu">
+      <p class="tagline">Crystal's Private Selection</p>
+      <h2 class="title-display" style="font-size: clamp(1.8rem, 4vw, 2.8rem);">The Menu</h2>
+      
+      <div class="menu-grid" id="menu-grid">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- Interactive Bill -->
+      <div class="bill-section">
+        <div class="bill-header">
+          <span style="font-family: var(--font-serif); font-size: 1.1rem;">Table Summary</span>
+          <div class="bill-tabs">
+            <button class="tab-btn active" id="tab-hugs" onclick="setBillTab('hugs')">♥ Hugs View</button>
+            <button class="tab-btn" id="tab-kisses" onclick="setBillTab('kisses')">♥ Kisses View</button>
+          </div>
+        </div>
+
+        <div class="bill-items" id="bill-items">
+          <p style="color: var(--text-dim); font-size: 0.85rem; font-style: italic;">Your table is currently empty.</p>
+        </div>
+
+        <div class="bill-total">
+          <span>Total Due:</span>
+          <span id="bill-total-text" style="color: var(--accent-gold);">0 Hugs + 0 Kisses</span>
+        </div>
+
+        <button class="btn" style="width: 100%;" onclick="payBill()">Pay The Bill ♥</button>
+        <div class="receipt-feedback" id="receipt-feedback"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: MEMORY MOMENTS & LETTER -->
+    <section id="sec-memories">
+      <p class="tagline">Before We Leave</p>
+      <h2 class="title-display" style="font-size: clamp(1.8rem, 4vw, 2.8rem);">I want you to know something.</h2>
+
+      <div class="memories-grid">
+        <div class="memory-card">
+          <div class="memory-date">14 · 04</div>
+          <div class="memory-text">The day our story quietly began.</div>
+        </div>
+        <div class="memory-card">
+          <div class="memory-date">100 DAYS</div>
+          <div class="memory-text">A hundred days of conversations, laughter, missing each other, choosing each other, and finding new reasons to stay.</div>
+        </div>
+        <div class="memory-card">
+          <div class="memory-date">19</div>
+          <div class="memory-text">Tonight isn't about making something perfect. It's about reminding you that you are deeply loved, celebrated, and worth every beautiful moment ahead.</div>
+        </div>
+      </div>
+
+      <div class="letter-container">
+        “If I could take you anywhere tonight, I'd still choose somewhere quiet enough for us to talk, laugh, look at each other, and forget the rest of the world exists.”
+      </div>
+
+      <p class="subtitle" style="margin-bottom: 1.5rem;">So after dinner, I have one more place in mind.</p>
+      <button class="btn" onclick="enterStargazing()">Let's Go Outside →</button>
+    </section>
+
+    <!-- SECTION 5: STARGAZING & COUNTDOWN -->
+    <section id="sec-stargazing">
+      <p class="tagline">Midnight Chapter</p>
+      <h2 class="title-display">Just you.<br>Me.<br>And the stars.</h2>
+
+      <!-- Silhouette of two people sitting together -->
+      <div class="silhouette">
+        <svg class="silhouette-svg" viewBox="0 0 100 50">
+          <path d="M0,50 L100,50 C80,45 75,35 70,30 C68,28 64,28 62,32 C58,25 50,25 45,35 C40,40 20,45 0,50 Z" />
+        </svg>
+      </div>
+
+      <!-- LOCKED STATE: COUNTDOWN -->
+      <div id="stargaze-locked-view">
+        <p class="subtitle" style="margin-bottom: 1rem;">Something is waiting for midnight.</p>
+
+        <div class="countdown-box">
+          <div class="countdown-unit">
+            <span class="countdown-val" id="cd-days">00</span>
+            <span class="countdown-label">Days</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-val" id="cd-hours">00</span>
+            <span class="countdown-label">Hours</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-val" id="cd-mins">00</span>
+            <span class="countdown-label">Mins</span>
+          </div>
+          <div class="countdown-unit">
+            <span class="countdown-val" id="cd-secs">00</span>
+            <span class="countdown-label">Secs</span>
+          </div>
+        </div>
+
+        <div class="tz-notice">Philippines Time · Manila</div>
+        <div class="locked-notice">25 AUGUST 2026 · 12:00 AM</div>
+        <p class="subtitle" style="margin-top: 1.5rem; font-size: 0.85rem;">The next chapter hasn't arrived yet.<br>Stay here with me until midnight.</p>
+      </div>
+
+      <!-- UNLOCKED STATE: PROPOSAL (Initially hidden) -->
+      <div id="stargaze-unlocked-view" class="hidden">
+        <p class="tagline" style="color: var(--accent-gold);">Philippines Midnight Reached</p>
+        <h2 class="serif" style="font-size: 2rem; margin-bottom: 0.5rem;">It's midnight.</h2>
+        <p class="title-display" style="font-size: 2.2rem; color: var(--accent-gold);">Happy 19th, Crystal.</p>
+        <p class="subtitle" style="margin-bottom: 1rem;">I kept one last thing for you.</p>
+
+        <div class="ring-box-wrapper" id="ring-box" onclick="openRingBox()">
+          <div class="spotlight"></div>
+          <div class="ring-box-lid"></div>
+          <div class="ring-box-base"></div>
+          <div class="ring-element">
+            <div class="ring-gem"></div>
+          </div>
+        </div>
+
+        <div id="proposal-text-block" class="hidden" style="margin-top: 1.5rem;">
+          <h2 class="serif" style="font-size: 2rem;">Crystal…</h2>
+          <p class="title-display" style="font-size: 1.8rem; margin: 0.5rem 0;">Will you continue this story with me?</p>
+          <p class="subtitle">Will you be mine?</p>
+
+          <div class="proposal-actions">
+            <button class="btn" onclick="answerProposal(true)">YES ♥</button>
+            <button class="btn btn-secondary" onclick="answerProposal(false)">NOT YET</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: FINAL MESSAGE -->
+    <section id="sec-final">
+      <p class="tagline">Another Beginning</p>
+      <h1 class="title-display" style="color: var(--accent-gold);">Happy 19th Birthday, Crystal.</h1>
+      
+      <p class="subtitle" style="font-size: 1.1rem; line-height: 1.8;">
+        From our first hello,<br>
+        to the hundred little moments,<br>
+        to tonight under the stars…
+      </p>
+
+      <div class="letter-container" style="text-align: center; border-left: none; border-top: 1px solid var(--accent-gold); border-bottom: 1px solid var(--accent-gold);">
+        “I'd choose you again.<br>Always.”
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       JAVASCRIPT ARCHITECTURE
+       ========================================================================== -->
+  <script>
+    /* --- DATA STRUCTURES --- */
+    const MENU_ITEMS = [
+      {
+        id: '01',
+        category: 'MAIN COURSE',
+        name: 'Chicken Adobo',
+        desc: 'Filipino comfort food — tender chicken in a rich, savory, garlicky sauce.',
+        hugs: 25,
+        kisses: 20
+      },
+      {
+        id: '02',
+        category: 'FILIPINO FAVORITE',
+        name: 'Pancit Bihon',
+        desc: 'Those impossibly thin rice noodles you were trying to describe — light, comforting, and made for sharing.',
+        hugs: 18,
+        kisses: 15
+      },
+      {
+        id: '03',
+        category: 'THE SPECIAL',
+        name: 'Duck Egg',
+        desc: 'Because a date menu without one of your favorites would simply be unacceptable.',
+        hugs: 12,
+        kisses: 10
+      },
+      {
+        id: '04',
+        category: 'SHARE PLATE',
+        name: 'Chicken Hot Wings',
+        desc: 'Crispy, spicy, messy enough to make us laugh, and definitely better when we steal from each other\'s plate.',
+        hugs: 20,
+        kisses: 18
+      },
+      {
+        id: '05',
+        category: 'DESSERT',
+        name: 'Chocolate Fruit',
+        desc: 'Fresh fruit dipped in chocolate — sweet, simple, and just enough for the two of us.',
+        hugs: 16,
+        kisses: 22
+      },
+      {
+        id: '06',
+        category: 'ZERO SUGAR BAR',
+        name: 'Midnight Fizz',
+        desc: 'A chilled sugar-free house drink — because tonight, the sweetness is supposed to come from us.',
+        hugs: 8,
+        kisses: 12
+      }
+    ];
+
+    let tableCart = [];
+    let currentBillTab = 'hugs';
+
+    /* --- AUDIO ENGINE (Web Audio API Synthesizer - Zero External Files) --- */
+    class AmbientAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.interval = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+      }
+
+      playTone(freq, duration, type = 'sine', gainVal = 0.05) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(gainVal, this.ctx.currentTime + 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      }
+
+      start() {
+        this.init();
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        this.isPlaying = true;
+
+        // Gentle candlelit piano chord progression (Db Maj9 -> Fm7 -> Bbm9 -> GbMaj7)
+        const chords = [
+          [277.18, 349.23, 415.30, 523.25], // Db Maj9
+          [349.23, 415.30, 523.25, 659.25], // Fm7
+          [233.08, 349.23, 415.30, 523.25], // Bbm9
+          [185.00, 277.18, 349.23, 440.00]  // GbMaj7
+        ];
+        let step = 0;
+
+        this.interval = setInterval(() => {
+          if (!this.isPlaying) return;
+          const currentChord = chords[step % chords.length];
+          
+          // Arpeggiate soft piano tones
+          currentChord.forEach((freq, idx) => {
+            setTimeout(() => {
+              if (this.isPlaying) this.playTone(freq, 3.5, 'sine', 0.03);
+            }, idx * 400);
+          });
+
+          // Soft ambient warm sub pad tone
+          this.playTone(currentChord[0] / 2, 4.0, 'triangle', 0.02);
+
+          step++;
+        }, 4500);
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.interval) clearInterval(this.interval);
+      }
+
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+          return false;
+        } else {
+          this.start();
+          return true;
+        }
+      }
+    }
+
+    const audioEngine = new AmbientAudioEngine();
+
+    /* --- NAVIGATION ENGINE --- */
+    function navigateTo(sectionId) {
+      document.querySelectorAll('section').forEach(sec => {
+        sec.classList.remove('active');
+      });
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /* --- INTRO SEQUENCE --- */
+    function setupIntro() {
+      const introSec = document.getElementById('sec-intro');
+      const introText = document.getElementById('intro-text');
+      let step = 0;
+
+      const lines = [
+        "TABLE FOR TWO",
+        "Tonight is reserved for one very special girl.",
+        "Crystal."
+      ];
+
+      function advanceIntro() {
+        // Attempt sound playback on first user gesture
+        if (!audioEngine.isPlaying) {
+          const started = audioEngine.toggle();
+          updateMusicUI(started);
+        }
+
+        step++;
+        if (step < lines.length) {
+          introText.style.opacity = '0';
+          setTimeout(() => {
+            introText.innerText = lines[step];
+            introText.style.opacity = '1';
+          }, 400);
+        } else {
+          navigateTo('sec-hero');
+        }
+      }
+
+      introSec.addEventListener('click', advanceIntro);
+    }
+
+    /* --- MUSIC UI CONTROL --- */
+    function updateMusicUI(isPlaying) {
+      const btn = document.getElementById('music-btn');
+      const label = document.getElementById('music-label');
+      if (isPlaying) {
+        btn.classList.add('playing');
+        label.innerText = 'Audio On';
+      } else {
+        btn.classList.remove('playing');
+        label.innerText = 'Audio Off';
+      }
+    }
+
+    document.getElementById('music-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const state = audioEngine.toggle();
+      updateMusicUI(state);
+    });
+
+    /* --- DINNER MENU & BILL ENGINE --- */
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      grid.innerHTML = MENU_ITEMS.map(item => `
+        <div class="menu-card">
+          <div>
+            <div class="item-header">
+              <span class="item-num">${item.id}</span>
+              <span class="item-category">${item.category}</span>
+            </div>
+            <h3 class="item-title">${item.name}</h3>
+            <p class="item-desc">${item.desc}</p>
+          </div>
+          <div>
+            <div class="item-price">
+              <span>♥ ${item.hugs} HUGS</span>
+              <span>♥ ${item.kisses} KISSES</span>
+            </div>
+            <button class="btn btn-add" onclick="addToTable('${item.id}')">+ Add To Table</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToTable(itemId) {
+      const item = MENU_ITEMS.find(i => i.id === itemId);
+      if (item) {
+        tableCart.push(item);
+        renderBill();
+      }
+    }
+
+    function removeFromTable(index) {
+      tableCart.splice(index, 1);
+      renderBill();
+    }
+
+    function setBillTab(tab) {
+      currentBillTab = tab;
+      document.getElementById('tab-hugs').classList.toggle('active', tab === 'hugs');
+      document.getElementById('tab-kisses').classList.toggle('active', tab === 'kisses');
+      renderBill();
+    }
+
+    function renderBill() {
+      const container = document.getElementById('bill-items');
+      const totalText = document.getElementById('bill-total-text');
+
+      if (tableCart.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-dim); font-size: 0.85rem; font-style: italic;">Your table is currently empty.</p>`;
+        totalText.innerText = '0 Hugs + 0 Kisses';
+        return;
+      }
+
+      let totalHugs = 0;
+      let totalKisses = 0;
+
+      container.innerHTML = tableCart.map((item, index) => {
+        totalHugs += item.hugs;
+        totalKisses += item.kisses;
+
+        const priceDisplay = currentBillTab === 'hugs' ? `♥ ${item.hugs} Hugs` : `♥ ${item.kisses} Kisses`;
+        return `
+          <div class="bill-item">
+            <span>${item.name}</span>
+            <div>
+              <span style="color: var(--accent-gold);">${priceDisplay}</span>
+              <button class="bill-item-remove" onclick="removeFromTable(${index})" aria-label="Remove item">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      totalText.innerText = `${totalHugs} Hugs + ${totalKisses} Kisses`;
+    }
+
+    function payBill() {
+      const feedback = document.getElementById('receipt-feedback');
+      if (tableCart.length === 0) {
+        feedback.innerText = "Please select at least one course for our date.";
+        return;
+      }
+
+      feedback.innerHTML = "PAYMENT ACCEPTED.";
+      setTimeout(() => {
+        feedback.innerHTML = "I think you have excellent taste.";
+        setTimeout(() => {
+          navigateTo('sec-memories');
+        }, 1800);
+      }, 1200);
+    }
+
+    /* --- STARGAZING & TIMEZONE-AWARE COUNTDOWN ENGINE --- */
+    let stargazingActive = false;
+
+    function enterStargazing() {
+      stargazingActive = true;
+      document.body.style.backgroundColor = 'var(--bg-stargaze)';
+      navigateTo('sec-stargazing');
+    }
+
+    // Accurate Asia/Manila Target: August 25, 2026 00:00:00 PHT (UTC+8)
+    const TARGET_MANILA_TIME = new Date("2026-08-25T00:00:00+08:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = TARGET_MANILA_TIME - now;
+
+      if (diff <= 0) {
+        // Midnight Reached - Unlock Proposal
+        document.getElementById('stargaze-locked-view').classList.add('hidden');
+        document.getElementById('stargaze-unlocked-view').classList.remove('hidden');
+        return;
+      }
+
+      // Calculate remaining time
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('cd-days').innerText = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').innerText = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').innerText = String(secs).padStart(2, '0');
+    }
+
+    setInterval(updateCountdown, 1000);
+
+    /* --- PROPOSAL RING BOX MECHANIC --- */
+    function openRingBox() {
+      const box = document.getElementById('ring-box');
+      box.classList.add('open');
+      setTimeout(() => {
+        document.getElementById('proposal-text-block').classList.remove('hidden');
+      }, 1000);
+    }
+
+    function answerProposal(isYes) {
+      if (isYes) {
+        navigateTo('sec-final');
+      } else {
+        alert("I will hold your hand and wait right here until you're ready ♥");
+      }
+    }
+
+    /* --- CANVAS AMBIENT RENDERER (Candles & Stars) --- */
+    function initCanvas() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      // Particle system (Particles adapt based on scene)
+      const particles = Array.from({ length: 60 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 2 + 0.5,
+        alpha: Math.random() * 0.7 + 0.2,
+        speedY: (Math.random() - 0.5) * 0.3,
+        speedX: (Math.random() - 0.5) * 0.2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+
+          if (p.y < 0) p.y = height;
+          if (p.y > height) p.y = 0;
+          if (p.x < 0) p.x = width;
+          if (p.x > width) p.x = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+
+          if (stargazingActive) {
+            // Cool stargazing sky twinkling stars
+            ctx.fillStyle = `rgba(244, 234, 225, ${p.alpha})`;
+          } else {
+            // Warm candle dust floating in restaurant shadow
+            ctx.fillStyle = `rgba(212, 163, 89, ${p.alpha * 0.5})`;
+          }
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+
+    /* --- INITIALIZATION --- */
+    window.addEventListener('DOMContentLoaded', () => {
+      setupIntro();
+      renderMenu();
+      renderBill();
+      updateCountdown();
+      initCanvas();
+    });
+  </script>
+</body>
+</html>
